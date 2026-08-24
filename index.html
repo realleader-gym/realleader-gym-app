@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080808"><link rel="manifest" href="manifest.json">
+<title>REALLEADER · PRIVATE GYM</title>
+<style>
+:root{--bg:#070707;--card:#111;--line:#292929;--red:#e30613;--white:#f7f7f7;--muted:#969696;--green:#38d47b;--gold:#d8b66b;--blue:#4da3ff}
+*{box-sizing:border-box}body{margin:0;background:#000;color:var(--white);font-family:Arial,Helvetica,sans-serif}.app{max-width:480px;margin:auto;min-height:100vh;background:var(--bg);padding-bottom:94px}
+header{padding:18px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#070707ef;backdrop-filter:blur(12px);z-index:5}.brand{font-weight:900;letter-spacing:5px}.sub{font-size:9px;letter-spacing:2px;color:#aaa;margin-top:4px}.red{color:var(--red)}
+.view{display:none}.view.active{display:block}.section{padding:0 16px}.section h2{font-size:21px;margin:20px 0 12px}.hero{margin:10px 14px 18px;min-height:560px;border-radius:22px;overflow:hidden;background:linear-gradient(180deg,transparent 18%,#080808 92%),url('gym.jpg') center/cover;display:flex;align-items:flex-end;border:1px solid #222}.heroText{padding:22px}.eyebrow{font-size:10px;letter-spacing:2.4px;color:var(--red)}h1{font-size:38px;line-height:1.03;margin:9px 0 12px}.muted{color:var(--muted);font-size:12px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:10px 0}.row{display:flex;justify-content:space-between;align-items:center;gap:12px}.big{font-size:25px;font-weight:900}.tag{color:var(--green);font-size:11px;font-weight:900}.btn{border:0;border-radius:11px;background:var(--red);color:#fff;padding:13px 16px;font-weight:900;cursor:pointer}.full{width:100%}.outline{background:transparent;border:1px solid #444}.disabled{opacity:.4;cursor:not-allowed}.gold{color:var(--gold)}.blue{color:var(--blue)}
+.slot{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid #252525}.slot:last-child{border:0}.slot .btn{padding:9px 11px;font-size:11px}
+.tabs{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:auto;background:#0b0b0bf2;border-top:1px solid #292929;display:grid;grid-template-columns:repeat(5,1fr);padding:7px 3px calc(10px + env(safe-area-inset-bottom));z-index:9}.tab{background:none;border:0;color:#777;font-size:9px}.tab.active{color:#fff}.icon{display:block;font-size:18px;margin-bottom:4px}
+input,select{width:100%;padding:13px;background:#090909;border:1px solid #333;border-radius:10px;color:#fff;margin:6px 0 12px}.notice{font-size:11px;line-height:1.55;color:#aaa}.metric{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric .card{margin:0}.admin{border-color:#4a3820}.pill{display:inline-block;padding:6px 9px;border-radius:20px;background:#1a1a1a;color:#bbb;font-size:10px}.qrbox{width:210px;height:210px;margin:18px auto;background:#fff;padding:10px;border-radius:8px;display:flex;align-items:center;justify-content:center}.qrgrid{width:180px;height:180px;display:grid;grid-template-columns:repeat(21,1fr);grid-template-rows:repeat(21,1fr);gap:1px}.qrgrid i{background:#111}.qrgrid i.w{background:#fff}.center{text-align:center}.scanbox{height:260px;border:2px dashed var(--red);border-radius:18px;display:flex;align-items:center;justify-content:center;text-align:center;margin:14px 0;background:#0d0d0d}.result{display:none}.danger{color:#ff6262}.success{color:var(--green)}.toast{position:fixed;left:16px;right:16px;bottom:105px;max-width:448px;margin:auto;background:#202020;border:1px solid #3b3b3b;padding:13px 14px;border-radius:12px;z-index:20;display:none;font-size:12px}
+</style></head>
+<body><div class="app">
+<header><div><div class="brand">REALLEADER</div><div class="sub">EXCLUSIVE TRAINING · <span class="red">PRIVATE GYM</span></div></div><button style="background:none;border:0;color:#fff;font-size:20px" onclick="go('profile')">◔</button></header>
+
+<section id="home" class="view active">
+<div class="hero"><div class="heroText"><div class="eyebrow">HIGH PERFORMANCE · PRIVATE ACCESS</div><h1>Tu espacio.<br>Tu entrenamiento.</h1><p class="muted">Acceso exclusivo para miembros.</p><button class="btn full" onclick="go('reserve')">RESERVAR ENTRENAMIENTO →</button></div></div>
+<div class="section"><h2>Tu próxima sesión</h2><div class="card" id="nextCard"></div><h2>Horario del club</h2><div class="card"><div class="row"><span>Lunes — Viernes</span><b>06:00 — 22:00</b></div><div class="row" style="margin-top:12px"><span>Sábado</span><b>08:00 — 15:00</b></div><div class="row" style="margin-top:12px"><span>Domingo</span><span class="red">CERRADO</span></div></div></div>
+</section>
+
+<section id="reserve" class="view"><div class="section"><h2>Reservar</h2><div class="card"><div class="row"><b>Lunes — Viernes</b><span class="pill">15 máx./hora</span></div><div id="slots"></div></div><div class="card"><b>Sábado</b><p class="notice">08:00–15:00 · reservas cada hora.</p></div><div class="card"><b>Domingo</b><p class="danger">CERRADO</p></div></div></section>
+
+<section id="membership" class="view"><div class="section"><h2>Mi membresía</h2><div class="card"><div class="muted">MEMBRESÍA ACTIVA</div><div class="big">BLACK ELITE 👑</div><p class="muted">Acceso privado · Reservas · Invitados VIP · QR</p><div class="row"><span>Vence: 11 SEP 2026</span><span class="tag">ACTIVA</span></div></div><div class="card"><div class="row"><span>Invitados disponibles</span><b id="guestAvailable">2</b></div><button class="btn full" style="margin-top:12px" onclick="go('guest')">＋ INVITAR ACOMPAÑANTE</button></div><h2>Planes</h2><div class="card"><div class="muted">TRIMESTRAL</div><div class="big">$3,300 MXN</div><div class="muted">3 meses</div></div><div class="card"><div class="muted">ANUAL ELITE</div><div class="big">$9,000 MXN</div><div class="gold">14 meses · 2 meses de cortesía</div></div></div></section>
+
+<section id="payments" class="view"><div class="section"><h2>Pagos</h2><div class="card"><div class="muted">ESTADO DE CUENTA</div><div class="big">$0 MXN</div><div class="tag">● MEMBRESÍA AL CORRIENTE</div><button class="btn full" style="margin-top:14px" onclick="toast('Demo: aquí conectaremos Stripe o Mercado Pago.')">PAGAR / RENOVAR</button></div><div class="card"><b>Historial</b><div class="slot"><span>11 JUN 2026</span><span class="tag">✓ PAGADO</span></div><div class="slot"><span>11 MAR 2026</span><span class="tag">✓ PAGADO</span></div></div></div></section>
+
+<section id="profile" class="view"><div class="section"><h2>Mi perfil</h2><div class="card"><div class="big">MIEMBRO REALLEADER</div><div class="muted">BLACK ELITE · PRIVATE ACCESS</div><div class="tag" style="margin-top:10px">● CUENTA ACTIVA</div></div><div class="card"><div onclick="go('reserve')" style="padding:10px 0">📅 Mis reservas</div><div onclick="go('guest')" style="padding:10px 0;border-top:1px solid #222">👥 Mis invitados</div><div onclick="go('payments')" style="padding:10px 0;border-top:1px solid #222">💳 Pagos</div><div onclick="go('qr')" style="padding:10px 0;border-top:1px solid #222">🔐 Mi QR</div><div onclick="go('admin')" style="padding:10px 0;border-top:1px solid #222;color:#d8b66b">👑 Panel administrativo</div></div></div></section>
+
+<section id="guest" class="view"><div class="section"><h2>Invitado VIP</h2><div class="card"><div class="muted">INVITACIONES DISPONIBLES</div><div class="big" id="guestCount">2</div><input id="guestName" placeholder="Nombre completo"><input id="guestDate" type="date"><button class="btn full" onclick="generateGuest()">GENERAR INVITACIÓN</button></div><div id="guestList"></div></div></section>
+
+<section id="qr" class="view"><div class="section center"><h2>Mi QR de acceso</h2><p class="muted">Válido con membresía activa y reserva.</p><div class="qrbox"><div class="qrgrid" id="qrgrid"></div></div><div class="tag">● ACCESO VÁLIDO</div><div class="card" id="qrInfo">Sin reserva seleccionada</div></div></section>
+
+<section id="admin" class="view"><div class="section"><h2>REALLEADER · ADMIN</h2><div class="metric"><div class="card"><div class="muted">MIEMBROS</div><div class="big" id="adminMembers">—</div></div><div class="card"><div class="muted">RESERVAS HOY</div><div class="big" id="adminBookings">0</div></div><div class="card"><div class="muted">OCUPACIÓN</div><div class="big" id="adminOccupancy">0%</div></div><div class="card"><div class="muted">PENDIENTES</div><div class="big">4</div></div></div>
+<div class="card admin"><b class="gold">CONTROL DEL CLUB</b><div class="slot"><span>Clientes</span><span id="adminMembersLine">— →</span></div><div class="slot"><span>Invitaciones</span><span>12 activas →</span></div><div class="slot"><span>Reservas</span><span id="adminResLine">0 hoy →</span></div><div class="slot"><span>Pagos</span><span>4 pendientes →</span></div><div class="slot"><span>Horarios / cupos</span><span>15 máx. →</span></div></div>
+<button class="btn full" onclick="go('scanner')">📷 ESCANEAR QR DE CLIENTE</button>
+<button class="btn full outline" style="margin-top:10px" onclick="go('attendance')">✓ VER ASISTENCIA</button>
+<div class="card"><b>Generar invitación</b><p class="notice">Código de prueba: <b>RL-8K4P2</b></p><button class="btn full" onclick="newCode()">＋ GENERAR CÓDIGO</button><div id="newCode" class="gold" style="margin-top:10px"></div></div></div></section>
+
+<section id="scanner" class="view"><div class="section"><h2>Escanear QR</h2><p class="muted">Apunta la cámara al QR del miembro.</p><div class="scanbox"><div><div style="font-size:50px">▦</div><b>Lector QR</b><p class="notice">En esta demo usa el botón de prueba para simular un escaneo.</p></div></div><button class="btn full" onclick="simulateScan()">SIMULAR ESCANEO DE QR</button><div id="scanResult" class="card result"></div></div></section>
+
+<section id="attendance" class="view"><div class="section"><h2>Asistencia</h2><div id="attendanceList"></div><div class="card"><b>Control de acceso</b><p class="notice">Cada entrada validada queda registrada con cliente, reserva y hora.</p></div></div></section>
+
+<nav class="tabs"><button class="tab active" onclick="go('home')"><span class="icon">⌂</span>INICIO</button><button class="tab" onclick="go('reserve')"><span class="icon">▣</span>RESERVAR</button><button class="tab" onclick="go('membership')"><span class="icon">♛</span>MEMBRESÍA</button><button class="tab" onclick="go('payments')"><span class="icon">$</span>PAGOS</button><button class="tab" onclick="go('profile')"><span class="icon">♙</span>PERFIL</button></nav>
+<div id="toast" class="toast"></div>
+</div>
+<script>
+const hours=["06:00","07:00","08:00","09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00","17:00","18:00","19:00","20:00","21:00"];
+const SUPABASE_URL = "https://lujtyvfqizlnvaqyvnwk.supabase.co";
+const SUPABASE_KEY = "sb_publishable_yoB8K4A2Syov5XQqRqLXDw_VPxG_qCi";
+
+async function loadMemberCount(){
+  const big=document.getElementById("adminMembers");
+  const line=document.getElementById("adminMembersLine");
+  if(!big) return;
+  try{
+    const r=await fetch(`${SUPABASE_URL}/rest/v1/members?select=id`,{
+      headers:{apikey:SUPABASE_KEY,Authorization:`Bearer ${SUPABASE_KEY}`,Prefer:"count=exact"}
+    });
+    if(!r.ok) throw new Error(`HTTP ${r.status}`);
+    const count=r.headers.get("content-range");
+    const total=count ? Number(count.split("/")[1]) : null;
+    if(Number.isFinite(total)){
+      big.textContent=total;
+      if(line) line.textContent=`${total} →`;
+    }else{
+      const rows=await r.json();
+      const totalRows=Array.isArray(rows)?rows.length:0;
+      big.textContent=totalRows;
+      if(line) line.textContent=`${totalRows} →`;
+    }
+  }catch(err){
+    console.error("No se pudo cargar el número de miembros desde Supabase",err);
+    big.textContent="—";
+    if(line) line.textContent="— →";
+  }
+}
+
+let bookings=JSON.parse(localStorage.getItem("rl_bookings")||"null")||{"06:00":4,"07:00":12,"08:00":7,"09:00":3,"10:00":15,"11:00":8,"12:00":5,"13:00":9,"14:00":4,"15:00":2,"16:00":6,"17:00":10,"18:00":8,"19:00":11,"20:00":6,"21:00":2};
+let mine=JSON.parse(localStorage.getItem("rl_mine")||"[]"),guests=JSON.parse(localStorage.getItem("rl_guests")||"[]"),attendance=JSON.parse(localStorage.getItem("rl_attendance")||"[]");
+function save(){localStorage.setItem("rl_bookings",JSON.stringify(bookings));localStorage.setItem("rl_mine",JSON.stringify(mine));localStorage.setItem("rl_guests",JSON.stringify(guests));localStorage.setItem("rl_attendance",JSON.stringify(attendance))}
+function toast(t){let e=document.getElementById("toast");e.textContent=t;e.style.display="block";clearTimeout(window.tt);window.tt=setTimeout(()=>e.style.display="none",2500)}
+function go(id){document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));document.getElementById(id).classList.add("active");document.querySelectorAll(".tab").forEach(v=>v.classList.remove("active"));let m={home:0,reserve:1,membership:2,payments:3,profile:4};if(m[id]!=null)document.querySelectorAll(".tab")[m[id]].classList.add("active");window.scrollTo(0,0);render()}
+function render(){loadMemberCount();renderSlots();renderHome();renderGuests();renderAdmin();renderQR();renderAttendance()}
+function renderSlots(){let e=document.getElementById("slots");if(!e)return;e.innerHTML=hours.map(t=>{let n=bookings[t]||0,full=n>=15,ism=mine.includes(t);return `<div class="slot"><div><b>${t} — ${String(Number(t.slice(0,2))+1).padStart(2,"0")}:00</b><br><span class="muted">${n}/15 personas · ${full?"COMPLETO":(15-n)+" lugares"}</span></div><button class="btn ${full&&!ism?"disabled":""}" ${full&&!ism?"disabled":""} onclick="${ism?`cancelBooking('${t}')`:`book('${t}')`}">${ism?"CANCELAR":full?"COMPLETO":"RESERVAR"}</button></div>`}).join("")}
+function book(t){if(mine.length>=1){toast("Para esta demo puedes tener 1 reserva activa.");return}if((bookings[t]||0)>=15){toast("Horario lleno.");return}bookings[t]=(bookings[t]||0)+1;mine=[t];save();toast("Reserva confirmada: "+t);go("home")}
+function cancelBooking(t){bookings[t]=Math.max(0,(bookings[t]||1)-1);mine=[];save();toast("Reserva cancelada.");render()}
+function renderHome(){let e=document.getElementById("nextCard");if(!e)return;e.innerHTML=mine[0]?`<div class="row"><div><div class="muted">PRÓXIMA RESERVA</div><div class="big">${mine[0]}</div></div><span class="tag">✓ CONFIRMADA</span></div>`:`<div class="row"><span class="muted">SIN RESERVA</span><button class="btn" onclick="go('reserve')">RESERVAR</button></div>`}
+function generateGuest(){let n=document.getElementById("guestName").value.trim(),d=document.getElementById("guestDate").value;if(!n||!d){toast("Escribe nombre y fecha.");return}if(guests.length>=2){toast("No quedan invitaciones.");return}let code="VIP-"+Math.random().toString(36).slice(2,7).toUpperCase();guests.push({name:n,date:d,code});save();toast("Invitación creada: "+code);render()}
+function renderGuests(){let c=document.getElementById("guestCount");if(c)c.textContent=2-guests.length;let e=document.getElementById("guestList");if(e)e.innerHTML=guests.map(g=>`<div class="card"><b>${g.name}</b><div class="muted">${g.date} · ${g.code}</div></div>`).join("")}
+function renderQR(){let g=document.getElementById("qrgrid");if(!g)return;g.innerHTML="";let seed=(mine[0]||"RL-MEMBER")+Date.now().toString().slice(0,4);for(let i=0;i<441;i++){let el=document.createElement("i");if(((i*13+seed.length*7+i*i)%9)>3)el.className="w";g.appendChild(el)}document.getElementById("qrInfo").innerHTML=mine[0]?`REALLEADER · PRIVATE GYM<br><span class="muted">RESERVA · ${mine[0]} · MEMBRESÍA ACTIVA</span>`:`REALLEADER · MEMBRESÍA ACTIVA`}
+function renderAdmin(){let total=hours.reduce((a,h)=>a+(bookings[h]||0),0),occ=Math.round(total/(hours.length*15)*100);let b=document.getElementById("adminBookings");if(b)b.textContent=mine.length;let o=document.getElementById("adminOccupancy");if(o)o.textContent=occ+"%";let r=document.getElementById("adminResLine");if(r)r.textContent=mine.length+" hoy →"}
+function simulateScan(){let t=mine[0]||"06:00",now=new Date().toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"});let rec={name:"Miembro RealLeaader",membership:"BLACK ELITE",status:"ACTIVA",reservation:t,time:now};attendance.unshift(rec);save();let e=document.getElementById("scanResult");e.style.display="block";e.innerHTML=`<div class="tag">✓ ACCESO AUTORIZADO</div><div class="big" style="margin-top:6px">${rec.name}</div><p class="notice">Membresía: <b>${rec.membership}</b><br>Estado: <span class="success">${rec.status}</span><br>Reserva: ${rec.reservation}<br>Entrada: ${rec.time}</p><button class="btn full" onclick="toast('Entrada registrada.')">REGISTRAR ENTRADA</button>`;renderAttendance()}
+function renderAttendance(){let e=document.getElementById("attendanceList");if(!e)return;e.innerHTML=attendance.length?attendance.slice(0,10).map(a=>`<div class="card"><div class="row"><b>${a.name}</b><span class="tag">ENTRADA</span></div><div class="muted">${a.time} · ${a.reservation} · ${a.membership}</div></div>`).join(""):`<div class="card"><span class="muted">Aún no hay entradas registradas.</span></div>`}
+function newCode(){let c="RL-"+Math.random().toString(36).slice(2,7).toUpperCase();toast("Nuevo código: "+c)}
+render();
+</script></body></html>
